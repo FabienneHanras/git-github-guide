@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git & GitHub — L'aventure commence ici</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0e1a; --bg2:#111827; --bg3:#1a2235;
+    --green:#00e5a0; --green-dim:#00b07a;
+    --amber:#f59e0b; --blue:#60a5fa; --pink:#f472b6; --purple:#a78bfa;
+    --text:#e2e8f0; --muted:#64748b;
+    --border:rgba(0,229,160,0.15); --card:rgba(255,255,255,0.03);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Fraunces',Georgia,serif;min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,160,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+  /* HEADER */
+  header{position:relative;z-index:1;text-align:center;padding:50px 20px 36px;border-bottom:1px solid var(--border)}
+  .badge{display:inline-block;font-family:'Space Mono',monospace;font-size:11px;color:var(--green);border:1px solid var(--green);padding:4px 12px;border-radius:20px;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;animation:pulse 3s ease infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,229,160,0.3)}50%{box-shadow:0 0 0 8px rgba(0,229,160,0)}}
+  h1{font-family:'Fraunces',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:300;line-height:1.1;color:var(--text);margin-bottom:14px}
+  h1 em{font-style:italic;color:var(--green)}
+  header>p{font-size:1.05rem;color:var(--muted);max-width:520px;margin:0 auto 28px;font-weight:300}
+  .progress-bar-outer{max-width:580px;margin:0 auto;background:var(--bg3);border-radius:50px;height:6px}
+  .progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:50px;transition:width .6s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 12px rgba(0,229,160,.5)}
+  .progress-label{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:1px}
+
+  /* NAV */
+  .chapter-nav{position:relative;z-index:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:24px 20px 16px}
+  .chapter-btn{font-family:'Space Mono',monospace;font-size:11px;padding:7px 14px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;transition:all .2s;letter-spacing:.5px}
+  .chapter-btn:hover{border-color:var(--green-dim);color:var(--text)}
+  .chapter-btn.active{border-color:var(--green);color:var(--green);background:rgba(0,229,160,.08)}
+  .chapter-btn.done{border-color:var(--green-dim);color:var(--green-dim)}
+  .chapter-btn.done::before{content:'✓ '}
+  .chapter-btn.lexique{border-color:rgba(167,139,250,.4);color:var(--purple)}
+  .chapter-btn.lexique.active{border-color:var(--purple);background:rgba(167,139,250,.08)}
+
+  /* MAIN */
+  main{position:relative;z-index:1;max-width:840px;margin:0 auto;padding:0 20px 80px}
+  .chapter{display:none;animation:fadeSlide .4s ease forwards}
+  .chapter.active{display:block}
+  @keyframes fadeSlide{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+  /* CARDS */
+  .lesson-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:34px;margin-bottom:22px;position:relative;overflow:hidden}
+  .lesson-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),transparent)}
+  .lesson-number{font-family:'Space Mono',monospace;font-size:11px;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+  .lesson-card h2{font-family:'Fraunces',serif;font-size:1.65rem;font-weight:600;color:var(--text);margin-bottom:14px;line-height:1.2}
+  .lesson-card h3{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600;color:var(--text);margin:18px 0 10px}
+  .lesson-card p{color:#94a3b8;line-height:1.75;font-size:1.03rem;margin-bottom:12px;font-weight:300}
+  .lesson-card p strong{color:var(--text);font-weight:600}
+  .lesson-card ul{color:#94a3b8;padding-left:20px;line-height:1.8;font-size:1rem;font-weight:300}
+  .lesson-card li{margin-bottom:6px}
+
+  /* JARGON PILL */
+  .jargon{color:var(--amber);border-bottom:1px dashed var(--amber);cursor:pointer;font-style:normal;transition:color .15s;position:relative}
+  .jargon:hover{color:#fde68a}
+  .jargon-def{display:none;background:#1c1505;border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:10px 14px;margin:8px 0 4px;font-size:.88rem;color:#fbbf24;line-height:1.6;font-family:'Fraunces',serif;font-weight:300}
+  .jargon-def.open{display:block;animation:fadeSlide .2s ease}
+  .jargon-def::before{content:'📖 Définition — ';font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;opacity:.7}
+
+  /* METAPHOR */
+  .metaphor{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:16px 20px;margin:18px 0;display:flex;gap:12px;align-items:flex-start}
+  .metaphor-icon{font-size:1.3rem;flex-shrink:0;margin-top:2px}
+  .metaphor p{color:#fbbf24!important;font-style:italic;margin:0!important;font-size:.97rem!important}
+
+  /* INFO BOX */
+  .info-box{background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.2);border-radius:10px;padding:16px 20px;margin:18px 0}
+  .info-box p{color:#93c5fd!important;margin:0!important;font-size:.95rem!important}
+  .info-box strong{color:#bfdbfe!important}
+
+  /* TERMINAL */
+  .terminal{background:#050810;border:1px solid rgba(0,229,160,.2);border-radius:12px;overflow:hidden;margin:18px 0;font-family:'Space Mono',monospace}
+  .terminal-bar{background:#0f1623;padding:9px 14px;display:flex;align-items:center;gap:7px;border-bottom:1px solid rgba(0,229,160,.1)}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .dot-r{background:#ff5f57}.dot-y{background:#ffbd2e}.dot-g{background:#28ca41}
+  .terminal-title{font-size:11px;color:var(--muted);margin-left:8px;letter-spacing:1px}
+  .terminal-body{padding:18px}
+  .terminal-line{display:flex;align-items:flex-start;gap:10px;margin-bottom:7px;font-size:13px}
+  .prompt{color:var(--green);flex-shrink:0}
+  .cmd{color:var(--text)}
+  .output{color:#64748b;padding-left:20px;font-size:12px}
+  .output.success{color:#22d3ee}
+  .output.warning{color:var(--amber)}
+  .terminal-interactive .terminal-body{padding:14px}
+  .terminal-input-line{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .terminal-input{background:none;border:none;outline:none;font-family:'Space Mono',monospace;font-size:13px;color:var(--text);flex:1;caret-color:var(--green)}
+  .terminal-history{min-height:50px}
+
+  /* VS CODE MOCKUP */
+  .vscode-window{background:#1e1e1e;border:1px solid #333;border-radius:10px;overflow:hidden;margin:18px 0;font-family:'Space Mono',monospace;font-size:12px}
+  .vscode-titlebar{background:#323233;padding:8px 14px;display:flex;align-items:center;gap:8px}
+  .vscode-title{color:#ccc;font-size:11px;flex:1;text-align:center}
+  .vscode-body{display:grid;grid-template-columns:44px 1fr;min-height:200px}
+  .vscode-sidebar{background:#252526;border-right:1px solid #333;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:14px}
+  .vs-icon{width:24px;height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:background .15s}
+  .vs-icon:hover{background:rgba(255,255,255,.1)}
+  .vs-icon.active{color:white}
+  .vscode-main{display:grid;grid-template-columns:180px 1fr}
+  .vscode-panel{background:#252526;border-right:1px solid #333;padding:12px 0}
+  .vs-panel-title{color:#bbb;font-size:10px;letter-spacing:1.5px;padding:0 12px 8px;text-transform:uppercase}
+  .vs-file{padding:5px 12px;color:#aaa;cursor:pointer;font-size:12px;transition:background .15s}
+  .vs-file:hover{background:rgba(255,255,255,.06);color:#fff}
+  .vs-file.modified{color:#e2c08d}
+  .vs-file.modified::before{content:'M ';color:#e2c08d;font-size:10px}
+  .vs-file.staged::before{content:'A ';color:#73c991;font-size:10px}
+  .vs-file.staged{color:#73c991}
+  .vscode-editor{padding:16px;background:#1e1e1e;color:#d4d4d4;font-size:12px;line-height:1.8}
+  .vs-commit-box{border-top:1px solid #333;padding:10px 12px;display:flex;gap:8px;align-items:center}
+  .vs-commit-input{background:#3c3c3c;border:1px solid #555;border-radius:4px;padding:6px 10px;color:#d4d4d4;font-family:'Space Mono',monospace;font-size:11px;flex:1;outline:none}
+  .vs-commit-btn{background:#0e639c;border:none;color:white;padding:6px 12px;border-radius:4px;cursor:pointer;font-family:'Space Mono',monospace;font-size:11px;transition:background .15s}
+  .vs-commit-btn:hover{background:#1177bb}
+  .vscode-statusbar{background:#007acc;padding:3px 12px;display:flex;gap:16px;align-items:center}
+  .vs-status-item{color:rgba(255,255,255,.8);font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer}
+  .vs-status-item:hover{color:white}
+  .vs-sc-badge{background:#007acc;color:white;font-size:10px;padding:0 5px;border-radius:10px;min-width:18px;text-align:center}
+  .sc-changes-section{padding:4px 0}
+  .sc-section-title{color:#bbb;font-size:10px;letter-spacing:1.2px;padding:4px 12px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+  .sc-action-btn{background:none;border:none;color:#888;cursor:pointer;font-size:14px;padding:0 2px;transition:color .15s}
+  .sc-action-btn:hover{color:white}
+
+  /* SCHEMA */
+  .schema{background:var(--bg3);border-radius:12px;padding:22px;margin:18px 0;text-align:center}
+  .schema-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .schema-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 18px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text);min-width:110px;text-align:center}
+  .schema-box.highlight{border-color:var(--green);color:var(--green);box-shadow:0 0 14px rgba(0,229,160,.15)}
+  .schema-box.blue{border-color:var(--blue);color:var(--blue)}
+  .schema-box.amber{border-color:var(--amber);color:var(--amber)}
+  .schema-arrow{color:var(--green);font-size:1.1rem}
+  .schema-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px}
+
+  /* QUIZ */
+  .quiz{background:rgba(96,165,250,.05);border:1px solid rgba(96,165,250,.2);border-radius:12px;padding:22px;margin:22px 0}
+  .quiz h3{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--blue);margin-bottom:14px;font-weight:600}
+  .quiz-options{display:flex;flex-direction:column;gap:9px}
+  .quiz-opt{background:var(--bg2);border:1px solid rgba(96,165,250,.2);border-radius:8px;padding:11px 16px;cursor:pointer;font-family:'Fraunces',serif;font-size:.98rem;color:var(--text);text-align:left;transition:all .2s;font-weight:300}
+  .quiz-opt:hover{border-color:var(--blue);background:rgba(96,165,250,.08)}
+  .quiz-opt.correct{border-color:var(--green);background:rgba(0,229,160,.1);color:var(--green)}
+  .quiz-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.1);color:#ef4444}
+  .quiz-feedback{margin-top:12px;font-family:'Space Mono',monospace;font-size:12px;display:none;padding:9px 14px;border-radius:8px}
+  .quiz-feedback.show{display:block}
+  .quiz-feedback.ok{background:rgba(0,229,160,.1);color:var(--green)}
+  .quiz-feedback.nok{background:rgba(239,68,68,.1);color:#ef4444}
+
+  /* STEPS */
+  .steps-list{list-style:none;margin:18px 0}
+  .steps-list li{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.04)}
+  .step-num{width:30px;height:30px;border-radius:50%;border:1px solid var(--green);color:var(--green);font-family:'Space Mono',monospace;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s}
+  .step-num.done-step{background:var(--green);color:var(--bg)}
+  .step-content{flex:1}
+  .step-content strong{display:block;color:var(--text);margin-bottom:5px;font-size:.98rem}
+  .step-content p{color:var(--muted);font-size:.9rem;line-height:1.65;font-weight:300;margin-bottom:8px}
+  .mark-btn{font-family:'Space Mono',monospace;font-size:11px;padding:5px 12px;border-radius:6px;border:1px solid var(--green-dim);background:none;color:var(--green-dim);cursor:pointer;transition:all .2s;letter-spacing:.5px}
+  .mark-btn:hover{background:rgba(0,229,160,.1);border-color:var(--green);color:var(--green)}
+  .mark-btn.marked{background:rgba(0,229,160,.15);border-color:var(--green);color:var(--green)}
+
+  /* CODE */
+  code{font-family:'Space Mono',monospace;background:rgba(0,229,160,.1);color:var(--green);padding:2px 6px;border-radius:4px;font-size:.83em}
+
+  /* TAGS */
+  .tag-row{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+  .tag{font-family:'Space Mono',monospace;font-size:11px;padding:3px 11px;border-radius:20px;letter-spacing:.5px}
+  .tag-green{background:rgba(0,229,160,.1);color:var(--green);border:1px solid rgba(0,229,160,.3)}
+  .tag-blue{background:rgba(96,165,250,.1);color:var(--blue);border:1px solid rgba(96,165,250,.3)}
+  .tag-pink{background:rgba(244,114,182,.1);color:var(--pink);border:1px solid rgba(244,114,182,.3)}
+  .tag-amber{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+  .tag-purple{background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.3)}
+
+  /* NAV */
+  .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:34px;padding-top:22px;border-top:1px solid var(--border)}
+  .btn-nav{font-family:'Space Mono',monospace;font-size:12px;padding:11px 22px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;transition:all .25s;letter-spacing:.5px}
+  .btn-nav:hover{border-color:var(--green-dim);color:var(--text)}
+  .btn-nav.primary{border-color:var(--green);color:var(--green);background:rgba(0,229,160,.06)}
+  .btn-nav.primary:hover{background:rgba(0,229,160,.15);box-shadow:0 0 20px rgba(0,229,160,.2)}
+  .btn-nav:disabled{opacity:.3;cursor:default}
+
+  /* CHEATSHEET TABLE */
+  .cheat-table{width:100%;border-collapse:collapse;font-family:'Space Mono',monospace;font-size:12px;margin:14px 0}
+  .cheat-table th{color:var(--green);text-align:left;padding:9px 14px;border-bottom:1px solid var(--border);font-weight:400;letter-spacing:1px;text-transform:uppercase}
+  .cheat-table td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--text);vertical-align:top}
+  .cheat-table td:first-child{color:var(--green);white-space:nowrap}
+  .cheat-table td:last-child{color:var(--muted);font-family:'Fraunces',serif;font-size:13px}
+  .cheat-table tr:hover td{background:rgba(255,255,255,.02)}
+
+  /* LEXIQUE */
+  .lexique-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin:20px 0}
+  .lex-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;transition:border-color .2s}
+  .lex-card:hover{border-color:rgba(167,139,250,.4)}
+  .lex-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),transparent)}
+  .lex-term{font-family:'Space Mono',monospace;font-size:13px;color:var(--purple);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .lex-en{font-size:10px;color:var(--muted);background:rgba(167,139,250,.1);padding:2px 8px;border-radius:10px}
+  .lex-def{color:#94a3b8;font-size:.92rem;line-height:1.65;font-weight:300}
+  .lex-def strong{color:var(--text);font-weight:600}
+  .lex-example{margin-top:8px;font-family:'Space Mono',monospace;font-size:11px;color:var(--green);background:rgba(0,229,160,.06);padding:6px 10px;border-radius:6px}
+  .lex-search{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 16px;color:var(--text);font-family:'Fraunces',serif;font-size:1rem;outline:none;margin-bottom:20px;transition:border-color .2s}
+  .lex-search:focus{border-color:var(--purple);box-shadow:0 0 0 2px rgba(167,139,250,.1)}
+  .lex-search::placeholder{color:var(--muted)}
+  .lex-filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .lex-filter{font-family:'Space Mono',monospace;font-size:11px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;transition:all .2s}
+  .lex-filter:hover{color:var(--text);border-color:var(--purple)}
+  .lex-filter.active{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,.08)}
+
+  /* CELEBRATION */
+  .celebration{text-align:center;padding:36px 18px}
+  .celebration-emoji{font-size:3.5rem;margin-bottom:14px;animation:bounce 1s ease infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .celebration h2{font-family:'Fraunces',serif;font-size:1.9rem;color:var(--green);margin-bottom:10px;font-weight:600}
+  .celebration p{color:var(--muted);font-size:1rem}
+
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+  @media(max-width:640px){.lesson-card{padding:22px 16px}.vscode-main{grid-template-columns:1fr}.vscode-panel{display:none}.lexique-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">Niveau débutant · Zéro code requis</div>
+  <h1>Maîtriser <em>Git</em> & GitHub</h1>
+  <p>Un guide interactif pas à pas — avec VS Code comme interface visuelle et un lexique pour ne jamais rester bloqué sur un mot.</p>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 / 7 chapitres complétés</div>
+</header>
+
+<nav class="chapter-nav">
+  <button class="chapter-btn active" onclick="goChapter(0)" id="nav0">1 · C'est quoi ?</button>
+  <button class="chapter-btn" onclick="goChapter(1)" id="nav1">2 · Installation</button>
+  <button class="chapter-btn" onclick="goChapter(2)" id="nav2">3 · VS Code + Git</button>
+  <button class="chapter-btn" onclick="goChapter(3)" id="nav3">4 · Premier dépôt</button>
+  <button class="chapter-btn" onclick="goChapter(4)" id="nav4">5 · GitHub</button>
+  <button class="chapter-btn" onclick="goChapter(5)" id="nav5">6 · Cheatsheet</button>
+  <button class="chapter-btn" onclick="goChapter(6)" id="nav6" style="border-color:rgba(244,114,182,.4);color:var(--pink)">🤖 CLAUDE.md</button>
+  <button class="chapter-btn lexique" onclick="goChapter(7)" id="nav7">📖 Lexique</button>
+</nav>
+
+<main>
+
+<!-- ═══════════════════ CH 1 ═══════════════════ -->
+<section class="chapter active" id="ch0">
+  <div class="lesson-card">
+    <div class="lesson-number">Chapitre 01 / 06</div>
+    <h2>Git, c'est une machine à remonter le temps pour vos fichiers</h2>
+    <p>Imaginez un dossier de cession que vous retravaillez pendant trois mois. Vous ajoutez, supprimez, réécrivez. Un jour, votre client veut récupérer la version d'il y a six semaines. Sans Git, elle est perdue. Avec Git, vous naviguez entre les versions comme dans un historique de navigateur.</p>
+    <p>Git <strong>photographie l'état de vos fichiers</strong> à chaque étape que vous validez. Ces photos s'appellent des <span class="jargon" onclick="toggleJargon('j-commit')">commits</span>.</p>
+    <div class="jargon-def" id="j-commit">Un <strong>commit</strong> est une sauvegarde horodatée et commentée. Vous décidez quand en créer un, et vous y ajoutez un message ("Ajout du bilan 2024"). C'est l'unité de base de l'historique Git.</div>
+    <div class="metaphor">
+      <div class="metaphor-icon">📚</div>
+      <p>C'est comme les brouillons numérotés d'un manuscrit — sauf que Git les gère sans jamais créer de fichiers "final_VRAI_def2_ok.docx".</p>
+    </div>
+    <div class="tag-row">
+      <span class="tag tag-green">Gratuit</span>
+      <span class="tag tag-green">Open source</span>
+      <span class="tag tag-blue">Fonctionne hors-ligne</span>
+      <span class="tag tag-pink">Créé par Linus Torvalds (Linux)</span>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Distinction essentielle</div>
+    <h2>Git ≠ GitHub — deux choses très différentes</h2>
+    <div class="schema">
+      <div class="schema-row">
+        <div><div class="schema-box highlight">Git</div><div class="schema-label">Logiciel sur votre PC</div></div>
+        <div class="schema-arrow">↔</div>
+        <div><div class="schema-box blue">GitHub</div><div class="schema-label">Site web dans le cloud</div></div>
+      </div>
+      <p style="font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);margin-top:14px">Git gère les versions localement · GitHub héberge et partage en ligne</p>
+    </div>
+    <p>Git est un <strong>logiciel</strong> que vous installez une fois sur votre machine. <span class="jargon" onclick="toggleJargon('j-github')">GitHub</span> est un <strong>service en ligne</strong> (appartenant à Microsoft) où vous envoyez votre travail pour le sauvegarder dans le cloud et collaborer.</p>
+    <div class="jargon-def" id="j-github"><strong>GitHub</strong> est la plateforme la plus populaire pour héberger des dépôts Git. Elle offre aussi des outils de collaboration : relecture de code, gestion de bugs, automatisation. GitLab et Bitbucket sont des concurrents directs.</div>
+    <p>Vous pouvez utiliser Git sans GitHub (travail solo, local). Mais GitHub sans Git n'a pas de sens — il se nourrit de ce que Git produit.</p>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Quiz</div>
+    <div class="quiz" id="quiz0">
+      <h3>🎯 Laquelle de ces affirmations est vraie ?</h3>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz('quiz0',this,false)">Git et GitHub sont le même outil, juste deux noms différents.</button>
+        <button class="quiz-opt" onclick="checkQuiz('quiz0',this,true)">Git tourne sur mon ordinateur, GitHub est un service en ligne séparé.</button>
+        <button class="quiz-opt" onclick="checkQuiz('quiz0',this,false)">GitHub est obligatoire pour utiliser Git.</button>
+      </div>
+      <div class="quiz-feedback" id="quiz0-fb"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" disabled>← Précédent</button>
+    <button class="btn-nav primary" onclick="nextChapter(0)">Chapitre 2 : Installation →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════ CH 2 ═══════════════════ -->
+<section class="chapter" id="ch1">
+  <div class="lesson-card">
+    <div class="lesson-number">Chapitre 02 / 06</div>
+    <h2>Installer Git et VS Code — une seule fois, pour toujours</h2>
+    <p>Vous allez installer deux outils complémentaires : <strong>Git</strong> (le moteur) et <strong>VS Code</strong> (le tableau de bord visuel). Après cette étape, vous n'aurez presque plus besoin du terminal.</p>
+
+    <h3>Partie A — Installer Git</h3>
+    <ul class="steps-list">
+      <li>
+        <div class="step-num" id="sA1">01</div>
+        <div class="step-content">
+          <strong>Téléchargez Git</strong>
+          <p>Allez sur <code>git-scm.com/downloads</code> · choisissez Windows, macOS ou Linux · téléchargez le fichier d'installation.</p>
+          <button class="mark-btn" onclick="markStep('sA1',this)">Fait ✓</button>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" id="sA2">02</div>
+        <div class="step-content">
+          <strong>Installez Git avec les options par défaut</strong>
+          <p>Sur Windows : double-cliquez le <code>.exe</code>, acceptez tout, cliquez "Next" jusqu'à "Install". Sur Mac : tapez <code>brew install git</code> dans le Terminal si vous avez Homebrew, sinon l'installeur graphique suffit.</p>
+          <button class="mark-btn" onclick="markStep('sA2',this)">Fait ✓</button>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" id="sA3">03</div>
+        <div class="step-content">
+          <strong>Vérifiez que Git est bien installé</strong>
+          <p>Ouvrez le Terminal (Mac/Linux) ou <code>Git Bash</code> (Windows, installé avec Git) et tapez :</p>
+          <div class="terminal">
+            <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Vérification</span></div>
+            <div class="terminal-body">
+              <div class="terminal-line"><span class="prompt">$</span><span class="cmd">git --version</span></div>
+              <div class="output success">git version 2.43.0  ← si vous voyez ça, c'est bon !</div>
+            </div>
+          </div>
+          <button class="mark-btn" onclick="markStep('sA3',this)">Fait ✓</button>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" id="sA4">04</div>
+        <div class="step-content">
+          <strong>Configurez votre identité Git</strong>
+          <p>Git signe chaque sauvegarde avec votre nom. À faire une seule fois :</p>
+          <div class="terminal">
+            <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Configuration — à faire une seule fois</span></div>
+            <div class="terminal-body">
+              <div class="terminal-line"><span class="prompt">$</span><span class="cmd">git config --global user.name "Marie Dupont"</span></div>
+              <div class="terminal-line"><span class="prompt">$</span><span class="cmd">git config --global user.email "marie@exemple.fr"</span></div>
+              <div class="output warning"># Remplacez par votre vrai nom et email</div>
+            </div>
+          </div>
+          <button class="mark-btn" onclick="markStep('sA4',this)">Fait ✓</button>
+        </div>
+      </li>
+    </ul>
+
+    <h3 style="margin-top:28px">Partie B — Installer VS Code</h3>
+    <p><span class="jargon" onclick="toggleJargon('j-vscode')">VS Code</span> (Visual Studio Code) est un éditeur de texte gratuit conçu par Microsoft. Il comprend Git nativement — pas besoin de terminal pour les opérations courantes.</p>
+    <div class="jargon-def" id="j-vscode"><strong>VS Code</strong> (Visual Studio Code) est un éditeur de texte/code — l'équivalent d'un Word ultra-léger, pensé pour les fichiers texte et les projets. Il intègre une interface Git complète : vous voyez vos fichiers modifiés, vous les commitez, vous poussez vers GitHub, tout sans quitter la fenêtre.</div>
+    <ul class="steps-list">
+      <li>
+        <div class="step-num" id="sB1">05</div>
+        <div class="step-content">
+          <strong>Téléchargez VS Code</strong>
+          <p>Rendez-vous sur <code>code.visualstudio.com</code> · le site détecte votre OS automatiquement · cliquez "Download".</p>
+          <button class="mark-btn" onclick="markStep('sB1',this)">Fait ✓</button>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" id="sB2">06</div>
+        <div class="step-content">
+          <strong>Installez et ouvrez VS Code</strong>
+          <p>Installez comme n'importe quel logiciel. Au premier lancement, vous verrez un écran d'accueil avec des options de thème (clair/sombre). Choisissez selon votre goût.</p>
+          <button class="mark-btn" onclick="markStep('sB2',this)">Fait ✓</button>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" id="sB3">07</div>
+        <div class="step-content">
+          <strong>Connectez VS Code à GitHub (optionnel mais recommandé)</strong>
+          <p>Dans VS Code : cliquez l'icône <strong>Comptes</strong> en bas à gauche → "Turn on Settings Sync" → connectez-vous avec votre compte GitHub. Cela synchronise aussi vos préférences entre machines.</p>
+          <button class="mark-btn" onclick="markStep('sB3',this)">Fait ✓</button>
+        </div>
+      </li>
+    </ul>
+
+    <div class="info-box">
+      <p>💡 <strong>Vous préférez une interface encore plus simple ?</strong> <strong>GitHub Desktop</strong> (<code>desktop.github.com</code>) est une application dédiée 100% graphique. Elle fait moins de choses que VS Code mais est encore plus accessible pour débuter.</p>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goChapter(0)">← Chapitre 1</button>
+    <button class="btn-nav primary" onclick="nextChapter(1)">Chapitre 3 : VS Code + Git →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════ CH 3 ═══════════════════ -->
+<section class="chapter" id="ch2">
+  <div class="lesson-card">
+    <div class="lesson-number">Chapitre 03 / 06 — Le cœur du guide</div>
+    <h2>VS Code comme tableau de bord Git</h2>
+    <p>Voici pourquoi VS Code change tout pour un non-codeur : chaque commande Git que vous avez vue en terminal devient un <strong>bouton ou un clic</strong> dans l'interface. Aucune ligne à mémoriser pour l'usage quotidien.</p>
+    <div class="schema">
+      <div class="schema-row">
+        <div><div class="schema-box amber">Terminal<br><small>git add .<br>git commit -m</small></div><div class="schema-label">Méthode classique</div></div>
+        <div class="schema-arrow">→ VS Code →</div>
+        <div><div class="schema-box highlight">Interface visuelle<br><small>☑ cocher · écrire · cliquer</small></div><div class="schema-label">Même résultat, sans terminal</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Anatomie de VS Code</div>
+    <h2>Repérez les 4 zones clés</h2>
+    <div class="vscode-window">
+      <div class="vscode-titlebar">
+        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+        <div class="vscode-title">mon-projet — Visual Studio Code</div>
+      </div>
+      <div class="vscode-body">
+        <div class="vscode-sidebar">
+          <div class="vs-icon" title="Explorateur de fichiers" style="color:#ccc">📁</div>
+          <div class="vs-icon active" title="Source Control — contrôle de version Git" style="color:#60a5fa;background:rgba(96,165,250,.15)">⑆<span class="vs-sc-badge" style="position:absolute;margin-left:10px;margin-top:-8px;font-size:9px">3</span></div>
+          <div class="vs-icon" style="color:#888">🔍</div>
+          <div class="vs-icon" style="color:#888">🔧</div>
+        </div>
+        <div class="vscode-main">
+          <div class="vscode-panel">
+            <div class="vs-panel-title">Source Control <span style="color:var(--blue)">3</span></div>
+            <div class="vs-commit-box" style="border-top:none;padding-bottom:6px">
+              <input class="vs-commit-input" placeholder="Message du commit…" value="Mise à jour bilan 2024" readonly>
+              <button class="vs-commit-btn">✓ Commit</button>
+            </div>
+            <div class="sc-changes-section">
+              <div class="sc-section-title">Modifications <button class="sc-action-btn" title="Tout ajouter (git add .)">+</button></div>
+              <div class="vs-file modified">rapport-final.md</div>
+              <div class="vs-file modified">notes.txt</div>
+            </div>
+            <div class="sc-changes-section">
+              <div class="sc-section-title">En transit <button class="sc-action-btn" title="Retirer du transit">−</button></div>
+              <div class="vs-file staged">bilan-2024.csv</div>
+            </div>
+          </div>
+          <div class="vscode-editor">
+            <div style="color:#6a9955"># rapport-final.md</div>
+            <div style="color:#d4d4d4">## Eurallia Finance</div>
+            <div style="color:#9cdcfe">Dossier de cession Entreprise X</div>
+            <div style="color:#6a9955"><!-- modifié aujourd'hui --></div>
+            <div style="height:12px"></div>
+            <div style="color:#ce9178">Valorisation retenue : 2,4 M€</div>
+          </div>
+        </div>
+      </div>
+      <div class="vscode-statusbar">
+        <div class="vs-status-item">⎇ main</div>
+        <div class="vs-status-item">↑0 ↓0</div>
+        <div class="vs-status-item">⚠ 0</div>
+      </div>
+    </div>
+    <p style="margin-top:16px">Repérez les 4 zones dans la maquette ci-dessus :</p>
+    <ul class="steps-list" style="margin-top:14px">
+      <li>
+        <div class="step-num" style="border-color:var(--blue);color:var(--blue)">A</div>
+        <div class="step-content">
+          <strong>Barre latérale gauche — les icônes</strong>
+          <p>L'icône en forme de graphe (⑆) avec un badge numérique = le <span class="jargon" onclick="toggleJargon('j-sc')">panneau Source Control</span>. C'est votre quartier général Git.</p>
+          <div class="jargon-def" id="j-sc">Le <strong>panneau Source Control</strong> (raccourci : <code>Ctrl+Shift+G</code> ou <code>Cmd+Shift+G</code> sur Mac) liste tous vos fichiers modifiés depuis le dernier commit. C'est là que vous choisissez quoi ajouter, rédigez votre message et validez.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" style="border-color:var(--blue);color:var(--blue)">B</div>
+        <div class="step-content">
+          <strong>Panneau Source Control — les fichiers</strong>
+          <p>Deux sections : <strong>"Modifications"</strong> (fichiers changés, pas encore sélectionnés) et <strong>"En transit"</strong> (<span class="jargon" onclick="toggleJargon('j-staging2')">staging area</span> — fichiers prêts à être committés). Le <code>+</code> à droite d'un fichier l'ajoute au transit.</p>
+          <div class="jargon-def" id="j-staging2">La <strong>staging area</strong> (zone de transit) est une liste d'attente. Vous y placez les fichiers que vous voulez inclure dans le prochain commit. Cela vous permet de ne committer que certains fichiers, même si d'autres ont été modifiés.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" style="border-color:var(--blue);color:var(--blue)">C</div>
+        <div class="step-content">
+          <strong>Zone de message + bouton Commit</strong>
+          <p>La case de texte en haut du panneau = votre message de <span class="jargon" onclick="toggleJargon('j-commit2')">commit</span>. Rédigez-y une phrase claire ("Ajout du bilan prévisionnel S2"), puis cliquez "✓ Commit".</p>
+          <div class="jargon-def" id="j-commit2">Le <strong>message de commit</strong> est votre étiquette sur la boîte. Il doit résumer <em>ce que vous avez fait</em>, pas comment. "Correction du calcul EBE 2023" est parfait. "modif" ne sert à rien dans 6 mois.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" style="border-color:var(--blue);color:var(--blue)">D</div>
+        <div class="step-content">
+          <strong>Barre de statut — en bas de l'écran</strong>
+          <p>La mention <code>⎇ main</code> indique la <span class="jargon" onclick="toggleJargon('j-branch')">branche</span> active. Les flèches ↑↓ indiquent les commits en attente d'envoi ou de réception. Cliquer dessus déclenche un <code>push</code> ou <code>pull</code>.</p>
+          <div class="jargon-def" id="j-branch">Une <strong>branche</strong> est une ligne de travail parallèle. La branche principale s'appelle <code>main</code> (ou <code>master</code> sur les anciens projets). Vous créez une nouvelle branche pour tester une idée sans risquer d'abîmer le travail principal.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Traduction visuelle</div>
+    <h2>Terminal vs VS Code — correspondances exactes</h2>
+    <table class="cheat-table">
+      <tr><th>Commande terminal</th><th>Équivalent VS Code</th></tr>
+      <tr><td>git add fichier.txt</td><td>Cliquer le <code>+</code> à droite du fichier dans Source Control</td></tr>
+      <tr><td>git add .</td><td>Cliquer le <code>+</code> à droite de "Modifications" (tout ajouter)</td></tr>
+      <tr><td>git commit -m "..."</td><td>Écrire le message dans la case + cliquer "✓ Commit"</td></tr>
+      <tr><td>git push</td><td>Cliquer les flèches ↑ dans la barre de statut en bas</td></tr>
+      <tr><td>git pull</td><td>Cliquer les flèches ↓ dans la barre de statut en bas</td></tr>
+      <tr><td>git log</td><td>Vue "Timeline" dans l'explorateur, ou extension GitLens</td></tr>
+      <tr><td>git checkout branche</td><td>Cliquer le nom de branche en bas à gauche</td></tr>
+      <tr><td>git status</td><td>Le badge numérique sur l'icône Source Control</td></tr>
+    </table>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Extensions recommandées</div>
+    <h2>Deux extensions pour aller encore plus loin</h2>
+    <ul class="steps-list">
+      <li>
+        <div class="step-num" style="border-color:var(--purple);color:var(--purple)">E1</div>
+        <div class="step-content">
+          <strong>GitLens — l'historique sous vos yeux</strong>
+          <p>Affiche en temps réel <em>qui a modifié quelle ligne et quand</em>. Dans l'explorateur, une section "Timeline" vous montre l'historique de chaque fichier sous forme de liste cliquable. Pour l'installer : <code>Ctrl+Shift+X</code> → chercher "GitLens" → Installer.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" style="border-color:var(--purple);color:var(--purple)">E2</div>
+        <div class="step-content">
+          <strong>GitHub Pull Requests — collaborer sans quitter VS Code</strong>
+          <p>Permet de créer et relire des <span class="jargon" onclick="toggleJargon('j-pr')">Pull Requests</span> directement dans VS Code. Idéal si vous travaillez avec un assistant ou un stagiaire sur les mêmes fichiers.</p>
+          <div class="jargon-def" id="j-pr">Une <strong>Pull Request</strong> (PR) est une proposition de fusion. Vous avez travaillé sur une branche séparée, et vous demandez à quelqu'un de relire vos changements avant de les intégrer dans la branche principale. GitHub affiche les différences ligne par ligne et permet les commentaires.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Quiz</div>
+    <div class="quiz" id="quiz1">
+      <h3>🎯 Dans VS Code, comment ajoutez-vous un fichier à la "staging area" (zone de transit) ?</h3>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz('quiz1',this,false)">En tapant git add dans le terminal intégré.</button>
+        <button class="quiz-opt" onclick="checkQuiz('quiz1',this,true)">En cliquant le + à droite du fichier dans le panneau Source Control.</button>
+        <button class="quiz-opt" onclick="checkQuiz('quiz1',this,false)">En sauvegardant le fichier avec Ctrl+S.</button>
+      </div>
+      <div class="quiz-feedback" id="quiz1-fb"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goChapter(1)">← Chapitre 2</button>
+    <button class="btn-nav primary" onclick="nextChapter(2)">Chapitre 4 : Premier dépôt →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════ CH 4 ═══════════════════ -->
+<section class="chapter" id="ch3">
+  <div class="lesson-card">
+    <div class="lesson-number">Chapitre 04 / 06</div>
+    <h2>Créer votre premier dépôt et faire votre premier commit</h2>
+    <p>Un <span class="jargon" onclick="toggleJargon('j-repo')">dépôt</span> (ou <em>repository</em>) est un dossier ordinaire que Git surveille. Tous les fichiers à l'intérieur sont versionnés.</p>
+    <div class="jargon-def" id="j-repo">Un <strong>dépôt</strong> (repository, ou "repo") est un dossier dont Git suit l'historique. Il contient un sous-dossier caché <code>.git/</code> qui stocke tout l'historique. Ne supprimez jamais ce dossier — vous perdriez toutes les sauvegardes.</div>
+
+    <h3>Via VS Code — méthode recommandée</h3>
+    <ul class="steps-list">
+      <li>
+        <div class="step-num" id="r1">01</div>
+        <div class="step-content">
+          <strong>Ouvrez votre dossier dans VS Code</strong>
+          <p>Fichier → Ouvrir un dossier → choisissez le dossier de votre projet. VS Code détecte automatiquement si Git est déjà initialisé ou non.</p>
+          <button class="mark-btn" onclick="markStep('r1',this)">Fait ✓</button>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" id="r2">02</div>
+        <div class="step-content">
+          <strong>Initialisez le dépôt Git</strong>
+          <p>Si le dossier n'est pas encore versionné, VS Code affiche dans le panneau Source Control un bouton bleu <strong>"Initialize Repository"</strong>. Cliquez-le. C'est l'équivalent de <code>git init</code>.</p>
+          <button class="mark-btn" onclick="markStep('r2',this)">Fait ✓</button>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" id="r3">03</div>
+        <div class="step-content">
+          <strong>Modifiez ou créez un fichier</strong>
+          <p>Créez un fichier <code>notes.txt</code> dans votre dossier et écrivez quelques lignes. Dès que vous sauvegardez (<code>Ctrl+S</code>), VS Code fait apparaître ce fichier dans la section "Modifications" du Source Control.</p>
+          <button class="mark-btn" onclick="markStep('r3',this)">Fait ✓</button>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" id="r4">04</div>
+        <div class="step-content">
+          <strong>Ajoutez le fichier à la zone de transit</strong>
+          <p>Cliquez le <code>+</code> à droite de votre fichier dans "Modifications". Il passe dans la section "En transit". C'est l'équivalent de <code>git add notes.txt</code>.</p>
+          <button class="mark-btn" onclick="markStep('r4',this)">Fait ✓</button>
+        </div>
+      </li>
+      <li>
+        <div class="step-num" id="r5">05</div>
+        <div class="step-content">
+          <strong>Rédigez votre message et commitez</strong>
+          <p>Dans la case de texte en haut du panneau, tapez un message descriptif — par exemple : "Premier commit : création des notes". Cliquez le bouton <strong>"✓ Commit"</strong>. C'est fait.</p>
+          <button class="mark-btn" onclick="markStep('r5',this)">Fait ✓</button>
+        </div>
+      </li>
+    </ul>
+
+    <div class="metaphor">
+      <div class="metaphor-icon">🎬</div>
+      <p>C'est un shooting photo : vous sélectionnez les sujets (<code>+</code>), vous rédigez la légende (message), vous appuyez sur le déclencheur (Commit). La photo est dans l'album pour toujours.</p>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Le même geste en terminal (pour la culture)</div>
+    <h2>Ce que VS Code fait en coulisses</h2>
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Équivalent terminal de ce qu'on vient de faire</span></div>
+      <div class="terminal-body">
+        <div class="terminal-line"><span class="prompt">$</span><span class="cmd">git init</span></div>
+        <div class="output success">Initialized empty Git repository in .git/</div>
+        <div class="terminal-line"><span class="prompt">$</span><span class="cmd">git add notes.txt</span></div>
+        <div class="output warning"># fichier ajouté à la staging area</div>
+        <div class="terminal-line"><span class="prompt">$</span><span class="cmd">git commit -m "Premier commit : création des notes"</span></div>
+        <div class="output success">[main (root-commit) a3f8c12] Premier commit : création des notes</div>
+        <div class="output success"> 1 file changed, 1 insertion(+)</div>
+      </div>
+    </div>
+    <p>Comprendre ces commandes vous permet de dépanner en cas de souci, même si VS Code les exécute à votre place au quotidien.</p>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Terminal simulateur</div>
+    <h2>Testez les commandes</h2>
+    <p>Tapez <code>git status</code>, <code>git log</code>, <code>git init</code>, <code>ls</code>, <code>git branch</code> ou <code>git help</code>…</p>
+    <div class="terminal terminal-interactive">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Simulateur Git interactif</span></div>
+      <div class="terminal-body">
+        <div class="terminal-history" id="simHistory"><div class="output">Bienvenue. Tapez une commande ↓</div></div>
+        <div class="terminal-input-line">
+          <span class="prompt">$</span>
+          <input class="terminal-input" id="simInput" type="text" placeholder="git status" autocomplete="off" spellcheck="false" onkeydown="handleSim(event)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Quiz</div>
+    <div class="quiz" id="quiz2">
+      <h3>🎯 Vous avez modifié 3 fichiers mais ne voulez committer que 1 seul. Que faites-vous dans VS Code ?</h3>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz('quiz2',this,false)">Je clique le + général pour tout ajouter, puis je committe.</button>
+        <button class="quiz-opt" onclick="checkQuiz('quiz2',this,true)">Je clique le + uniquement à côté du fichier voulu, les deux autres restent dans "Modifications".</button>
+        <button class="quiz-opt" onclick="checkQuiz('quiz2',this,false)">Ce n'est pas possible — Git committe toujours tous les fichiers modifiés.</button>
+      </div>
+      <div class="quiz-feedback" id="quiz2-fb"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goChapter(2)">← Chapitre 3</button>
+    <button class="btn-nav primary" onclick="nextChapter(3)">Chapitre 5 : GitHub →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════ CH 5 ═══════════════════ -->
+<section class="chapter" id="ch4">
+  <div class="lesson-card">
+    <div class="lesson-number">Chapitre 05 / 06</div>
+    <h2>Envoyer votre travail sur GitHub</h2>
+    <p>Votre dépôt existe sur votre machine. Il est temps de le mettre dans le cloud pour le sauvegarder, le partager ou collaborer.</p>
+    <ul class="steps-list">
+      <li>
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <strong>Créez un compte GitHub gratuit</strong>
+          <p>Sur <code>github.com</code> → Sign up. Choisissez un pseudo professionnel — il sera visible de tous. L'email doit être le même que celui configuré dans Git.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <strong>Créez un nouveau dépôt en ligne</strong>
+          <p>Sur GitHub : bouton vert <strong>"New"</strong> → donnez un nom (ex: <code>mon-projet</code>) → choisissez Public ou <span class="jargon" onclick="toggleJargon('j-private')">Private</span> → ne cochez rien d'autre → "Create repository".</p>
+          <div class="jargon-def" id="j-private">Un dépôt <strong>Private</strong> n'est visible que par vous (et les collaborateurs que vous invitez). <strong>Public</strong> = visible du monde entier. Pour un usage professionnel ou confidentiel, choisissez toujours Private.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <strong>Publiez depuis VS Code en un clic</strong>
+          <p>Dans VS Code, si votre dépôt n'est pas encore lié à GitHub, le panneau Source Control affiche un bouton <strong>"Publish Branch"</strong>. Cliquez-le → VS Code ouvre une palette → sélectionnez votre compte GitHub → choisissez Public ou Private. C'est tout. VS Code crée le dépôt GitHub ET fait le premier <span class="jargon" onclick="toggleJargon('j-push')">push</span> pour vous.</p>
+          <div class="jargon-def" id="j-push"><strong>Push</strong> signifie "pousser" vos commits locaux vers GitHub. L'inverse s'appelle <strong>pull</strong> : "tirer" les nouveautés depuis GitHub vers votre machine. Pensez à un fil entre votre PC et GitHub : push envoie, pull reçoit.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <strong>Synchronisez au quotidien</strong>
+          <p>À chaque commit, VS Code affiche une flèche ↑ dans la barre de statut (en bas). Cliquez-la pour envoyer sur GitHub. Si un collaborateur a modifié quelque chose, une flèche ↓ apparaît — cliquez pour récupérer.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Vocabulaire du cloud</div>
+    <h2>push, pull, clone, fork — en clair</h2>
+    <div class="schema">
+      <div style="display:grid;grid-template-columns:1fr 70px 1fr;gap:10px;align-items:center;text-align:center">
+        <div><div class="schema-box" style="margin-bottom:6px">💻 Local<br><small>votre machine</small></div></div>
+        <div><div style="color:var(--green);font-family:'Space Mono',monospace;font-size:11px;line-height:2.8">push ↑<br>↓ pull</div></div>
+        <div><div class="schema-box highlight" style="margin-bottom:6px">☁️ GitHub<br><small>le cloud</small></div></div>
+      </div>
+    </div>
+    <table class="cheat-table" style="margin-top:18px">
+      <tr><th>Terme</th><th>Ce que ça signifie concrètement</th></tr>
+      <tr><td>push</td><td>Envoyer vos commits locaux vers GitHub</td></tr>
+      <tr><td>pull</td><td>Récupérer les nouveautés depuis GitHub vers votre machine</td></tr>
+      <tr><td>clone</td><td>Télécharger une copie complète d'un dépôt GitHub sur votre machine</td></tr>
+      <tr><td>fork</td><td>Faire une copie d'un dépôt public dans votre propre compte GitHub pour le modifier</td></tr>
+      <tr><td>fetch</td><td>Vérifier s'il y a des nouveautés sur GitHub, sans les appliquer encore</td></tr>
+      <tr><td>remote</td><td>La version distante de votre dépôt (sur GitHub). Son surnom par défaut est "origin"</td></tr>
+    </table>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Les branches — travailler sans risque</div>
+    <h2>Tester une idée sans toucher au projet principal</h2>
+    <p>Une <span class="jargon" onclick="toggleJargon('j-branch2')">branche</span> est une copie parallèle de votre projet. Vous y expérimentez librement. Quand c'est bon, vous <span class="jargon" onclick="toggleJargon('j-merge')">fusionnez</span> dans <code>main</code>.</p>
+    <div class="jargon-def" id="j-branch2">Une <strong>branche</strong> diverge de la ligne principale à un moment précis. Tout ce que vous committez dessus n'affecte pas <code>main</code>. Si l'idée ne fonctionne pas, vous supprimez la branche et rien n'est perdu sur le projet principal.</div>
+    <div class="jargon-def" id="j-merge"><strong>Fusionner</strong> (merge) = intégrer les commits d'une branche dans une autre. VS Code vous propose le merge graphiquement. Si deux personnes ont modifié la même ligne, Git signale un "conflit" à résoudre manuellement.</div>
+    <div class="schema">
+      <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);line-height:2.4;text-align:left;padding:0 12px">
+        <div style="color:var(--green)">main &nbsp; ●───●───●────────────────●</div>
+        <div style="padding-left:60px;color:var(--blue)">nouvelle-idee ─●───●───●─↗</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:12px;font-family:'Space Mono',monospace">La branche "nouvelle-idee" est créée depuis main, travaillée, puis fusionnée (merge) quand elle est prête.</div>
+    </div>
+    <p>Dans VS Code : cliquez le nom de branche en bas à gauche → "Create new branch" → nommez-la → travaillez → quand c'est prêt, ouvrez la palette de commandes (<code>Ctrl+Shift+P</code>) → tapez "Merge Branch" → choisissez la branche à fusionner dans main.</p>
+  </div>
+
+  <div class="lesson-card">
+    <div class="lesson-number">Quiz</div>
+    <div class="quiz" id="quiz3">
+      <h3>🎯 Un collaborateur a poussé des modifications sur GitHub. Que faites-vous dans VS Code pour les récupérer ?</h3>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="checkQuiz('quiz3',this,false)">Cliquer la flèche ↑ dans la barre de statut.</button>
+        <button class="quiz-opt" onclick="checkQuiz('quiz3',this,true)">Cliquer la flèche ↓ dans la barre de statut (ou "Sync").</button>
+        <button class="quiz-opt" onclick="checkQuiz('quiz3',this,false)">Faire un nouveau commit vide pour "rafraîchir".</button>
+      </div>
+      <div class="quiz-feedback" id="quiz3-fb"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goChapter(3)">← Chapitre 4</button>
+    <button class="btn-nav primary" onclick="nextChapter(4)">Chapitre 6 : Cheatsheet →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════ CH 6 ═══════════════════ -->
+<section class="chapter" id="ch5">
+  <div class="lesson-card">
+    <div class="lesson-number">Chapitre 06 / 06</div>
+    <h2>La cheatsheet à garder sous la main</h2>
+    <p>Toutes les commandes importantes, dans leur version terminal <em>et</em> leur équivalent VS Code.</p>
+
+    <div style="margin-bottom:26px">
+      <div class="lesson-number" style="margin-bottom:8px">🚀 Démarrer</div>
+      <table class="cheat-table">
+        <tr><th>Commande</th><th>VS Code</th><th>Signification</th></tr>
+        <tr><td>git init</td><td>"Initialize Repository"</td><td>Créer un dépôt Git dans le dossier</td></tr>
+        <tr><td>git clone [url]</td><td>Terminal intégré ou GitHub Desktop</td><td>Copier un dépôt distant en local</td></tr>
+        <tr><td>git config --global</td><td>Paramètres VS Code</td><td>Configurer nom et email</td></tr>
+      </table>
+    </div>
+    <div style="margin-bottom:26px">
+      <div class="lesson-number" style="margin-bottom:8px">📸 Sauvegarder</div>
+      <table class="cheat-table">
+        <tr><th>Commande</th><th>VS Code</th><th>Signification</th></tr>
+        <tr><td>git status</td><td>Badge numérique sur ⑆</td><td>Voir les fichiers modifiés</td></tr>
+        <tr><td>git add [fichier]</td><td>Clic + sur le fichier</td><td>Ajouter à la zone de transit</td></tr>
+        <tr><td>git add .</td><td>Clic + sur "Modifications"</td><td>Tout ajouter en une fois</td></tr>
+        <tr><td>git commit -m "..."</td><td>Message + bouton Commit</td><td>Créer une sauvegarde horodatée</td></tr>
+        <tr><td>git log</td><td>Timeline (GitLens)</td><td>Voir l'historique des commits</td></tr>
+        <tr><td>git diff</td><td>Cliquer un fichier modifié</td><td>Voir les changements ligne par ligne</td></tr>
+      </table>
+    </div>
+    <div style="margin-bottom:26px">
+      <div class="lesson-number" style="margin-bottom:8px">☁️ GitHub</div>
+      <table class="cheat-table">
+        <tr><th>Commande</th><th>VS Code</th><th>Signification</th></tr>
+        <tr><td>git push</td><td>Flèche ↑ barre de statut</td><td>Envoyer commits vers GitHub</td></tr>
+        <tr><td>git pull</td><td>Flèche ↓ barre de statut</td><td>Récupérer depuis GitHub</td></tr>
+        <tr><td>git remote add origin</td><td>"Publish Branch"</td><td>Relier le dépôt local à GitHub</td></tr>
+      </table>
+    </div>
+    <div style="margin-bottom:26px">
+      <div class="lesson-number" style="margin-bottom:8px">🌿 Branches</div>
+      <table class="cheat-table">
+        <tr><th>Commande</th><th>VS Code</th><th>Signification</th></tr>
+        <tr><td>git branch [nom]</td><td>Clic sur la branche → "Create Branch"</td><td>Créer une branche</td></tr>
+        <tr><td>git checkout [nom]</td><td>Clic sur la branche → choisir</td><td>Changer de branche</td></tr>
+        <tr><td>git merge [branche]</td><td>Palette → "Merge Branch"</td><td>Fusionner dans la branche active</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="lesson-number" style="margin-bottom:8px">⏪ Corriger des erreurs</div>
+      <table class="cheat-table">
+        <tr><th>Commande</th><th>VS Code</th><th>Signification</th></tr>
+        <tr><td>git checkout -- [fichier]</td><td>Clic droit → "Discard Changes"</td><td>Annuler modifs non commitées</td></tr>
+        <tr><td>git reset HEAD [fichier]</td><td>Clic − sur le fichier en transit</td><td>Retirer du transit</td></tr>
+        <tr><td>git stash</td><td>Palette → "Git: Stash"</td><td>Mettre de côté temporairement</td></tr>
+        <tr><td>git revert [commit]</td><td>GitLens → clic droit sur commit → Revert</td><td>Annuler un commit sans effacer l'historique</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <div class="celebration">
+      <div class="celebration-emoji">🎉</div>
+      <h2>Parcours terminé !</h2>
+      <p>De la théorie à l'interface VS Code, en passant par GitHub et les branches.<br>Rendez-vous dans le Lexique pour ne plus jamais rester bloqué sur un mot.</p>
+      <div class="tag-row" style="justify-content:center;margin-top:18px">
+        <span class="tag tag-green">Git ✓</span>
+        <span class="tag tag-green">VS Code ✓</span>
+        <span class="tag tag-blue">GitHub ✓</span>
+        <span class="tag tag-pink">Branches ✓</span>
+        <span class="tag tag-pink">CLAUDE.md →</span>
+        <span class="tag tag-purple">Lexique →</span>
+      </div>
+      <button class="btn-nav primary" style="margin-top:20px" onclick="goChapter(6)">🤖 Rédiger mon CLAUDE.md →</button>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goChapter(4)">← Chapitre 5</button>
+    <button class="btn-nav primary" onclick="goChapter(6)">🤖 CLAUDE.md →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════ LEXIQUE ═══════════════════ -->
+<section class="chapter" id="ch7">
+  <div class="lesson-card">
+    <div class="lesson-number" style="color:var(--purple)">Lexique pour les nuls</div>
+    <h2 style="color:var(--purple)">Tous les mots techniques expliqués</h2>
+    <p>Cliquez sur n'importe quel terme au fil du guide et vous atterrissez ici. Utilisez la recherche pour trouver instantanément un mot.</p>
+    <input class="lex-search" type="text" placeholder="Chercher un terme… ex: commit, push, branche…" oninput="filterLex(this.value)" id="lexSearch">
+    <div class="lex-filter-row">
+      <button class="lex-filter active" onclick="filterCat(this,'all')">Tous</button>
+      <button class="lex-filter" onclick="filterCat(this,'base')">Bases</button>
+      <button class="lex-filter" onclick="filterCat(this,'action')">Actions</button>
+      <button class="lex-filter" onclick="filterCat(this,'github')">GitHub</button>
+      <button class="lex-filter" onclick="filterCat(this,'vscode')">VS Code</button>
+    </div>
+    <div class="lexique-grid" id="lexGrid">
+
+      <div class="lex-card" data-cat="base" data-terms="dépôt repository repo">
+        <div class="lex-term">Dépôt <span class="lex-en">repository / repo</span></div>
+        <div class="lex-def">Un dossier dont Git surveille l'historique. Il contient un sous-dossier caché <strong>.git/</strong> qui stocke toutes les sauvegardes. Ne le supprimez jamais.</div>
+        <div class="lex-example">→ "Clone ce repo" = télécharge ce dossier versionné</div>
+      </div>
+
+      <div class="lex-card" data-cat="action" data-terms="commit sauvegarde message">
+        <div class="lex-term">Commit</div>
+        <div class="lex-def">Une <strong>sauvegarde horodatée</strong> avec un message. Vous décidez quand en créer un. Chaque commit a un identifiant unique (ex: <strong>a3f8c12</strong>). L'historique complet s'appelle le "log".</div>
+        <div class="lex-example">→ git commit -m "Ajout bilan 2024"</div>
+      </div>
+
+      <div class="lex-card" data-cat="base" data-terms="staging area zone de transit index add">
+        <div class="lex-term">Staging Area <span class="lex-en">zone de transit</span></div>
+        <div class="lex-def">Une liste d'attente entre vos fichiers modifiés et le commit. Vous choisissez quels fichiers y placer (via <strong>git add</strong> ou le + de VS Code). Seuls les fichiers en transit seront inclus dans le prochain commit.</div>
+        <div class="lex-example">→ Clic + dans VS Code = git add</div>
+      </div>
+
+      <div class="lex-card" data-cat="base" data-terms="branche branch main master">
+        <div class="lex-term">Branche <span class="lex-en">branch</span></div>
+        <div class="lex-def">Une <strong>ligne de travail parallèle</strong>. La branche principale s'appelle <strong>main</strong> (ou master sur les anciens projets). Vous créez des branches pour tester des idées sans risquer le travail principal.</div>
+        <div class="lex-example">→ ⎇ main (visible en bas de VS Code)</div>
+      </div>
+
+      <div class="lex-card" data-cat="action" data-terms="push envoyer pousser">
+        <div class="lex-term">Push</div>
+        <div class="lex-def"><strong>Envoyer</strong> vos commits locaux vers GitHub. Tant que vous n'avez pas pushé, vos commits ne sont visibles que sur votre machine. Dans VS Code : flèche ↑ dans la barre de statut.</div>
+        <div class="lex-example">→ git push = flèche ↑ VS Code</div>
+      </div>
+
+      <div class="lex-card" data-cat="action" data-terms="pull récupérer tirer synchroniser">
+        <div class="lex-term">Pull</div>
+        <div class="lex-def"><strong>Récupérer</strong> les nouveautés depuis GitHub vers votre machine. À faire avant de commencer à travailler si vous collaborez, pour être sûr d'avoir la version la plus récente. Dans VS Code : flèche ↓.</div>
+        <div class="lex-example">→ git pull = flèche ↓ VS Code</div>
+      </div>
+
+      <div class="lex-card" data-cat="action" data-terms="clone télécharger copier">
+        <div class="lex-term">Clone</div>
+        <div class="lex-def"><strong>Télécharger</strong> une copie complète d'un dépôt GitHub sur votre machine, avec tout l'historique. Différent d'un simple téléchargement zip : le dossier reste lié à GitHub.</div>
+        <div class="lex-example">→ git clone https://github.com/…</div>
+      </div>
+
+      <div class="lex-card" data-cat="github" data-terms="fork copie propre compte">
+        <div class="lex-term">Fork</div>
+        <div class="lex-def">Faire une <strong>copie d'un dépôt public</strong> dans votre propre compte GitHub. Vous pouvez le modifier librement sans affecter l'original. Utile pour contribuer à un projet sans y avoir accès direct.</div>
+        <div class="lex-example">→ Bouton "Fork" sur la page GitHub d'un projet</div>
+      </div>
+
+      <div class="lex-card" data-cat="github" data-terms="pull request PR relecture fusion proposition">
+        <div class="lex-term">Pull Request <span class="lex-en">PR</span></div>
+        <div class="lex-def">Une <strong>proposition de fusion</strong>. Vous avez travaillé sur une branche et demandez à quelqu'un de relire avant d'intégrer dans main. GitHub affiche les différences ligne par ligne et permet les commentaires.</div>
+        <div class="lex-example">→ Bouton "New Pull Request" sur GitHub</div>
+      </div>
+
+      <div class="lex-card" data-cat="action" data-terms="merge fusionner fusion">
+        <div class="lex-term">Merge <span class="lex-en">fusion</span></div>
+        <div class="lex-def"><strong>Intégrer</strong> les commits d'une branche dans une autre. Quand deux personnes ont modifié la même ligne, Git signale un "conflit" — il faut alors choisir manuellement quelle version conserver.</div>
+        <div class="lex-example">→ Palette VS Code → "Merge Branch"</div>
+      </div>
+
+      <div class="lex-card" data-cat="base" data-terms="remote origin distant url lien">
+        <div class="lex-term">Remote / Origin</div>
+        <div class="lex-def">Le <strong>nom donné à la version distante</strong> de votre dépôt (sur GitHub). Par convention, on l'appelle <strong>origin</strong>. C'est vers lui que pointent push et pull.</div>
+        <div class="lex-example">→ git remote add origin https://github.com/…</div>
+      </div>
+
+      <div class="lex-card" data-cat="base" data-terms="HEAD pointeur position actuelle">
+        <div class="lex-term">HEAD</div>
+        <div class="lex-def">Le <strong>curseur de position</strong> dans votre historique. HEAD pointe toujours vers le commit où vous êtes actuellement. Quand vous créez un nouveau commit, HEAD avance automatiquement.</div>
+        <div class="lex-example">→ "HEAD -> main" dans git log</div>
+      </div>
+
+      <div class="lex-card" data-cat="action" data-terms="stash mettre de côté temporaire">
+        <div class="lex-term">Stash</div>
+        <div class="lex-def"><strong>Mettre de côté temporairement</strong> des modifications non finies, sans les committer. Pratique quand on doit changer de branche en urgence sans avoir terminé son travail.</div>
+        <div class="lex-example">→ git stash (ranger) / git stash pop (récupérer)</div>
+      </div>
+
+      <div class="lex-card" data-cat="action" data-terms="revert annuler commit défaire">
+        <div class="lex-term">Revert</div>
+        <div class="lex-def"><strong>Annuler un commit</strong> en en créant un nouveau qui fait l'inverse. Méthode la plus sûre car elle préserve tout l'historique. Ne pas confondre avec <strong>reset</strong> qui efface l'historique (dangereux).</div>
+        <div class="lex-example">→ GitLens → clic droit sur commit → Revert</div>
+      </div>
+
+      <div class="lex-card" data-cat="base" data-terms="gitignore ignorer exclure fichiers">
+        <div class="lex-term">.gitignore</div>
+        <div class="lex-def">Un fichier texte à la racine de votre dépôt qui liste les fichiers et dossiers à <strong>ne jamais versionner</strong> (mots de passe, clés API, dossiers temporaires). Git les ignorera complètement.</div>
+        <div class="lex-example">→ *.log, .env, node_modules/</div>
+      </div>
+
+      <div class="lex-card" data-cat="vscode" data-terms="source control panneau icône git vs code">
+        <div class="lex-term">Source Control <span class="lex-en">VS Code</span></div>
+        <div class="lex-def">Le <strong>panneau Git de VS Code</strong> (raccourci <code>Ctrl+Shift+G</code>). Il liste les fichiers modifiés, permet d'ajouter au transit, de committer et de synchroniser avec GitHub, le tout sans terminal.</div>
+        <div class="lex-example">→ Icône ⑆ dans la barre gauche de VS Code</div>
+      </div>
+
+      <div class="lex-card" data-cat="vscode" data-terms="gitlens extension historique qui quand">
+        <div class="lex-term">GitLens <span class="lex-en">extension VS Code</span></div>
+        <div class="lex-def">Extension VS Code qui affiche <strong>en temps réel qui a modifié quelle ligne et quand</strong>. Elle ajoute aussi une vue "Timeline" pour naviguer dans l'historique d'un fichier sans ligne de commande.</div>
+        <div class="lex-example">→ Installer : Ctrl+Shift+X → chercher GitLens</div>
+      </div>
+
+      <div class="lex-card" data-cat="github" data-terms="conflit conflict même ligne deux personnes">
+        <div class="lex-term">Conflit <span class="lex-en">merge conflict</span></div>
+        <div class="lex-def">Quand deux personnes ont <strong>modifié la même ligne</strong> d'un fichier, Git ne sait pas quelle version choisir. Il marque le fichier en conflit. VS Code affiche les deux versions côte à côte avec des boutons pour choisir.</div>
+        <div class="lex-example">→ "Accept Current Change" ou "Accept Incoming"</div>
+      </div>
+
+      <div class="lex-card" data-cat="github" data-terms="tag version release étiquette">
+        <div class="lex-term">Tag</div>
+        <div class="lex-def">Une <strong>étiquette permanente</strong> posée sur un commit spécifique. Utilisé pour marquer les versions importantes (v1.0, v2.0). Contrairement aux branches, les tags ne bougent pas.</div>
+        <div class="lex-example">→ git tag v1.0</div>
+      </div>
+
+      <div class="lex-card" data-cat="action" data-terms="rebase rebaser réécrire historique">
+        <div class="lex-term">Rebase</div>
+        <div class="lex-def"><strong>Réécrire l'historique</strong> d'une branche en la déplaçant sur un autre point de départ. Produit un historique plus linéaire. Opération avancée — à éviter tant qu'on n'est pas à l'aise avec les bases.</div>
+        <div class="lex-example">→ git rebase main (avancé)</div>
+      </div>
+
+    </div>
+  </div>
+
+      <div class="nav-row">
+    <button class="btn-nav" onclick="goChapter(6)">← CLAUDE.md</button>
+    <button class="btn-nav primary" onclick="goChapter(0)">↺ Recommencer depuis le début</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+// STATE
+let completed = new Set();
+const TOTAL = 6;
+
+function goChapter(idx) {
+  document.querySelectorAll('.chapter').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('ch'+idx).classList.add('active');
+  document.getElementById('nav'+idx).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextChapter(idx) {
+  if(idx < TOTAL) { completed.add(idx); updateProgress(); document.getElementById('nav'+idx).classList.add('done'); }
+  goChapter(idx+1);
+}
+
+function updateProgress() {
+  const pct = (completed.size/TOTAL)*100;
+  document.getElementById('progressBar').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = completed.size+' / '+TOTAL+' chapitres complétés';
+}
+
+// JARGON TOGGLES
+function toggleJargon(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('open');
+}
+
+// STEP MARKING
+function markStep(id, btn) {
+  const el = document.getElementById(id);
+  if(el){ el.classList.add('done-step'); el.textContent='✓'; }
+  btn.textContent='Fait ✓'; btn.classList.add('marked'); btn.disabled=true;
+}
+
+// QUIZ
+function checkQuiz(qId, btn, correct) {
+  const quiz = document.getElementById(qId);
+  if(quiz.dataset.answered) return;
+  quiz.dataset.answered='1';
+  quiz.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  const fb = document.getElementById(qId+'-fb');
+  if(correct){
+    btn.classList.add('correct');
+    const msgs=['Parfait, c\'est exactement ça !','Bien vu — vous suivez très bien.','Correct ! La nuance est bien comprise.'];
+    fb.textContent='✓ '+msgs[Math.floor(Math.random()*3)];
+    fb.className='quiz-feedback show ok';
+  } else {
+    btn.classList.add('wrong');
+    quiz.querySelectorAll('.quiz-opt').forEach(b=>{ if(b.onclick.toString().includes(',true')) b.classList.add('correct'); });
+    const msgs=['Pas tout à fait — relisez la section ci-dessus.','Ce n\'est pas ça. Le bon choix est surligné en vert.','Presque ! Revenez sur les définitions.'];
+    fb.textContent='✗ '+msgs[Math.floor(Math.random()*3)];
+    fb.className='quiz-feedback show nok';
+  }
+}
+
+// TERMINAL SIMULATOR
+const SIM = {
+  'git status':{ lines:[{t:'On branch main',c:'success'},{t:'Changes not staged for commit:',c:''},{t:'  modified:   notes.txt',c:'warning'},{t:'',c:''},{t:'no changes added (use "git add")',c:''}]},
+  'git log':{ lines:[{t:'commit a3f8c12 (HEAD -> main)',c:'success'},{t:'Author: Marie Dupont <marie@ex.fr>',c:''},{t:'Date:   Thu May 21 2026',c:''},{t:'',c:''},{t:'    Premier commit : création des notes',c:'warning'}]},
+  'git init':{ lines:[{t:'Initialized empty Git repository in .git/',c:'success'}]},
+  'git add .':{ lines:[{t:'# Tous les fichiers ajoutés à la staging area',c:'warning'}]},
+  'git branch':{ lines:[{t:'* main',c:'success'},{t:'  nouvelle-idee',c:''}]},
+  'git --version':{ lines:[{t:'git version 2.43.0',c:'success'}]},
+  'git diff':{ lines:[{t:'--- a/notes.txt',c:'warning'},{t:'+++ b/notes.txt',c:'success'},{t:'-Ancienne ligne',c:'warning'},{t:'+Nouvelle ligne mise à jour',c:'success'}]},
+  'git stash':{ lines:[{t:'Saved working directory and index state WIP on main',c:'success'}]},
+  'git help':{ lines:[{t:'Commandes disponibles dans ce simulateur :',c:'warning'},{t:'git status · git log · git init · git add . · git branch',c:''},{t:'git diff · git stash · git --version · ls · pwd',c:''}]},
+  'ls':{ lines:[{t:'notes.txt   README.md   bilan-2024.csv   .git/',c:''}]},
+  'pwd':{ lines:[{t:'/home/utilisateur/mon-projet',c:''}]},
+  'clear':{ lines:[], clear:true }
+};
+
+function handleSim(e) {
+  if(e.key!=='Enter') return;
+  const input = document.getElementById('simInput');
+  const raw = input.value.trim();
+  const cmd = raw.toLowerCase();
+  const history = document.getElementById('simHistory');
+  if(cmd==='') return;
+
+  const line = document.createElement('div');
+  line.className='terminal-line';
+  line.innerHTML=`<span class="prompt">$</span><span class="cmd">${esc(raw)}</span>`;
+  history.appendChild(line);
+
+  const resp = SIM[cmd];
+  if(resp){
+    if(resp.clear){ history.innerHTML='<div class="output">Terminal nettoyé.</div>'; }
+    else { resp.lines.forEach(l=>{ const d=document.createElement('div'); d.className=l.c?'output '+l.c:'output'; d.textContent=l.t||' '; history.appendChild(d); }); }
+  } else {
+    const d=document.createElement('div'); d.className='output'; d.style.color='#ef4444';
+    d.textContent=`bash: ${raw}: commande inconnue. Tapez "git help" pour les commandes disponibles.`;
+    history.appendChild(d);
+  }
+  input.value='';
+  history.scrollTop=history.scrollHeight;
+}
+
+function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// LEXIQUE SEARCH
+function filterLex(q) {
+  const cards = document.querySelectorAll('.lex-card');
+  const val = q.toLowerCase().trim();
+  cards.forEach(c => { c.style.display = (!val || c.dataset.terms.includes(val) || c.querySelector('.lex-term').textContent.toLowerCase().includes(val) || c.querySelector('.lex-def').textContent.toLowerCase().includes(val)) ? '' : 'none'; });
+}
+
+function filterCat(btn, cat) {
+  document.querySelectorAll('.lex-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('lexSearch').value='';
+  const cards = document.querySelectorAll('.lex-card');
+  cards.forEach(c => { c.style.display = (cat==='all' || c.dataset.cat===cat) ? '' : 'none'; });
+}
+</script>
+</body>
+</html>
