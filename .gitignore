@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+
+# Sorties du jeu d'essai
+pdf2md/test/fixtures/
+pdf2md/test/sorties/
+pdf2md/test/captures/

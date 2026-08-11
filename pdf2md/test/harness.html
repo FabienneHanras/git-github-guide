@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pdf2md — banc d'essai</title>
+<body>
+<pre id="sortie"></pre>
+<script type="module">
+import { convertir, REGLAGES_PAR_DEFAUT } from '../lib/convert.js';
+import { extraireePage } from '../lib/extract.js';
+import { regrouperEnLignes } from '../lib/layout.js';
+import * as pdfjs from '../vendor/pdf.min.mjs';
+
+window.REGLAGES_PAR_DEFAUT = REGLAGES_PAR_DEFAUT;
+
+const enFichier = (b64, nom) =>
+  new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], nom, { type: 'application/pdf' });
+
+window.convertirBase64 = async (b64, nom, reglages = {}) => {
+  const etapes = [];
+  const r = await convertir(enFichier(b64, nom), reglages,
+    (a) => etapes.push(`${a.etape} ${a.page}/${a.total}`));
+  const zip = await r.archive();
+  const zipOctets = new Uint8Array(await zip.arrayBuffer());
+  let zipBase64 = '';
+  for (let i = 0; i < zipOctets.length; i += 8192) {
+    zipBase64 += String.fromCharCode(...zipOctets.subarray(i, i + 8192));
+  }
+  return {
+    markdown: r.markdown,
+    rapport: r.rapport,
+    nomBase: r.nomBase,
+    images: r.images.map((i) => ({ nom: i.nom, taille: i.blob.size })),
+    zipTaille: zipOctets.length,
+    zipBase64: btoa(zipBase64),
+    etapes,
+  };
+};
+
+/** Géométrie brute d'une page, pour mettre au point la détection de colonnes. */
+window.debugLignes = async (b64, nom, n = 1) => {
+  const doc = await pdfjs.getDocument({
+    data: new Uint8Array(await enFichier(b64, nom).arrayBuffer()),
+    standardFontDataUrl: new URL('../vendor/standard_fonts/', import.meta.url).href,
+  }).promise;
+  const m = await extraireePage(doc, n);
+  return {
+    page: { largeur: m.largeur, hauteur: m.hauteur },
+    lignes: regrouperEnLignes(m.items.filter((i) => i.horizontal)).map((l) => ({
+      y: +l.y.toFixed(1), x0: +l.x0.toFixed(1), x1: +l.x1.toFixed(1),
+      corps: l.corps, texte: l.texte.slice(0, 40),
+    })),
+  };
+};
+
+
+/** Structure de l'ordre de lecture, pour mettre au point la découpe. */
+window.debugOrdre = async (b64, nom, n = 1) => {
+  const { ordonnerLecture, medianeCorps } = await import('../lib/layout.js');
+  const doc = await pdfjs.getDocument({
+    data: new Uint8Array(await enFichier(b64, nom).arrayBuffer()),
+    standardFontDataUrl: new URL('../vendor/standard_fonts/', import.meta.url).href,
+  }).promise;
+  const m = await extraireePage(doc, n);
+  const items = m.items.filter((i) => i.horizontal);
+  const corps = medianeCorps(items);
+  const suite = ordonnerLecture(items, [], m, corps);
+  return { corps, groupes: suite.map((e) => e.type === 'zone' ? { zone: true } : {
+    lignes: e.lignes.length,
+    x0: Math.min(...e.lignes.map((l) => +l.x0.toFixed(0))),
+    x1: Math.max(...e.lignes.map((l) => +l.x1.toFixed(0))),
+    premier: e.lignes[0].texte.slice(0, 40),
+  }) };
+};
+
+window.pret = true;
+</script>
+</body>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PDF → MD">
+<meta name="description" content="Convertit un PDF en Markdown exploitable, entièrement sur l'appareil.">
+<title>PDF → Markdown</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header>
+  <p class="badge">conversion locale</p>
+  <h1>PDF → <em>Markdown</em></h1>
+  <p class="accroche">Le texte intégral, les tableaux et les visuels d'un PDF,
+    dans un fichier prêt pour Claude. Rien ne quitte votre iPhone.</p>
+</header>
+
+<main>
+
+  <!-- ÉCRAN 1 : choix du fichier -->
+  <section id="ecran-depot" class="carte">
+    <label class="depot" for="fichier">
+      <span class="depot-icone" aria-hidden="true">＋</span>
+      <span class="depot-titre">Choisir un PDF</span>
+      <span class="depot-aide">Fichiers, Dropbox, iCloud, une pièce jointe…</span>
+      <input type="file" id="fichier" accept="application/pdf,.pdf" hidden>
+    </label>
+    <button type="button" id="ouvrir-reglages" class="lien-reglages">Réglages</button>
+  </section>
+
+  <!-- ÉCRAN 2 : progression -->
+  <section id="ecran-travail" class="carte" hidden>
+    <p class="nom-fichier" id="travail-nom"></p>
+    <div class="jauge-fond"><div class="jauge" id="jauge"></div></div>
+    <p class="etat" id="travail-etat">Préparation…</p>
+    <button type="button" id="annuler" class="bouton secondaire">Annuler</button>
+  </section>
+
+  <!-- ÉCRAN 3 : résultat -->
+  <section id="ecran-resultat" class="carte" hidden>
+    <p class="nom-fichier" id="resultat-nom"></p>
+
+    <dl class="bilan" id="bilan"></dl>
+    <p class="alerte" id="alerte" hidden></p>
+
+    <div class="actions">
+      <button type="button" id="partager" class="bouton principal">Envoyer vers Dropbox</button>
+      <button type="button" id="telecharger-md" class="bouton secondaire">Télécharger le .md seul</button>
+      <button type="button" id="telecharger-zip" class="bouton secondaire" hidden>Télécharger l'archive .zip</button>
+    </div>
+
+    <details class="apercu">
+      <summary>Aperçu du Markdown</summary>
+      <pre id="apercu"></pre>
+    </details>
+
+    <button type="button" id="recommencer" class="lien-reglages">Convertir un autre PDF</button>
+  </section>
+
+  <!-- ÉCRAN 4 : erreur -->
+  <section id="ecran-erreur" class="carte" hidden>
+    <h2 class="titre-erreur">La conversion a échoué</h2>
+    <p id="message-erreur"></p>
+    <button type="button" id="reessayer" class="bouton secondaire">Revenir</button>
+  </section>
+
+</main>
+
+<!-- Réglages -->
+<div id="voile-reglages" class="voile" hidden>
+  <section class="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-reglages">
+    <h2 id="titre-reglages">Réglages</h2>
+
+    <label class="reglage">
+      <input type="checkbox" data-reglage="extraireImages">
+      <span><strong>Extraire les visuels</strong>
+        Graphiques, images et infographies sont découpés en PNG et joints à l'archive.</span>
+    </label>
+
+    <label class="reglage">
+      <span class="reglage-texte"><strong>Finesse des visuels</strong>
+        Plus la valeur est élevée, plus l'image est nette et lourde.</span>
+      <select data-reglage="echelleFigures">
+        <option value="1">1× — léger</option>
+        <option value="2">2× — recommandé</option>
+        <option value="3">3× — très net</option>
+      </select>
+    </label>
+
+    <label class="reglage">
+      <input type="checkbox" data-reglage="retirerEntetesPieds">
+      <span><strong>Retirer en-têtes et pieds de page</strong>
+        Les mentions répétées de page en page sont écartées et listées dans le rapport.</span>
+    </label>
+
+    <label class="reglage">
+      <input type="checkbox" data-reglage="marqueursDePage">
+      <span><strong>Marquer les numéros de page</strong>
+        Insère <code>&lt;!-- page 3 --&gt;</code> pour que Claude puisse citer une page précise.</span>
+    </label>
+
+    <label class="reglage">
+      <input type="checkbox" data-reglage="recollerMotsCoupes">
+      <span><strong>Recoller les mots coupés</strong>
+        « déve- loppement » redevient « développement » en fin de ligne.</span>
+    </label>
+
+    <label class="reglage">
+      <input type="checkbox" data-reglage="tableauxIrreguliersEnHtml">
+      <span><strong>Tableaux irréguliers en HTML</strong>
+        Conserve les cellules fusionnées, qu'un tableau Markdown ne sait pas représenter.</span>
+    </label>
+
+    <label class="reglage">
+      <input type="checkbox" data-reglage="legendesDeFigure">
+      <span><strong>Restituer le texte des visuels</strong>
+        Les libellés d'axes et légendes sont repris sous l'image.</span>
+    </label>
+
+    <label class="reglage">
+      <input type="checkbox" data-reglage="pagesScanneesEnImage">
+      <span><strong>Joindre les pages scannées</strong>
+        Une page sans couche texte est jointe en image plutôt que perdue.</span>
+    </label>
+
+    <button type="button" id="fermer-reglages" class="bouton principal">Terminé</button>
+  </section>
+</div>
+
+<footer>
+  <p>Le document est traité entièrement dans le navigateur, sur votre appareil.
+    Aucune donnée n'est envoyée sur un serveur, aucune clé d'API n'est nécessaire.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
